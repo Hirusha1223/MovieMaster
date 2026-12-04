@@ -1,5 +1,8 @@
 
 
+import { Button } from "@/components/ui/button";
+import { Play as PlayIcon } from "lucide-react";
+
 export default function Herobanner() {
   return (
     <section id="overview" className="relative overflow-hidden">
@@ -20,7 +23,24 @@ export default function Herobanner() {
         <p className="mx-auto max-w-175 text-lg text-white/80 drop-shadow-sm md:text-xl">
           Explore our collection of the best movies from around the world.
         </p>
+        
       </div>
+      <div className="flex flex-col gap-3 sm:flex-row">
+            <Button
+                size="lg"
+                className="px-6 has-[>svg]:px-4 hover:bg-primary/90 gap-2 rounded-md"
+            >
+                <PlayIcon />
+                Browse Movies
+            </Button>
+            <Button
+                size="lg"
+                variant="outline"
+                className="bg-primary/10 backdrop-blur-xs border-primary/30 hover:bg-primary/20 text-white hover:text-white px-6 has-[>svg]:px-4 rounded-md"
+            >
+                Latest Releases
+            </Button>
+            </div>
     </div>
   </div>
 </section>
