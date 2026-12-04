@@ -27,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={cn(geistSans.variable, geistMono.variable, inter.variable,inter.classname)}
+      className={cn(geistSans.variable, geistMono.variable, inter.variable,inter.className)}
       
     >
       <body className="min-h-full flex flex-col">{children}</body>
