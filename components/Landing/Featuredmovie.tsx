@@ -1,11 +1,11 @@
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { MoviesList } from "./Movie-list";
 
 export default function FeaturedMovies() {
   return (
-    <section id="featured-movies" className="container mx-auto px-4 py-12 md:px-6 w-full">
-      {/* Heading Area */}
-      <div className="mb-8 flex items-center justify-between">
-        {/* Heading and Description */}
+    <section id="featured-movies" className="container mx-auto max-w-350 py-12">
+      <div className="mb-8 flex items-center justify-between gap-4">
         <div>
           <h2 className="text-3xl font-bold tracking-tight">Featured Movies</h2>
           <p className="text-muted-foreground">
@@ -14,19 +14,16 @@ export default function FeaturedMovies() {
           </p>
         </div>
 
-        {/* View All Button */}
-        <Button variant={"outline"} className="px-4 py-2 h-9 rounded-md">
+        <Button
+          variant="outline"
+          nativeButton={false}
+          render={<Link href="/movies" />}
+        >
           View All
         </Button>
       </div>
 
-      <div>
-        {/* Movie Search Filter */}
-        <div></div>
-
-        {/* Movies List */}
-        <div></div>
-      </div>
+      <MoviesList />
     </section>
   );
 }
