@@ -2,7 +2,7 @@
 // import { MOVIES_DATA } from "@/lib/data";
 
 import { MOVIES_DATA } from "@/lib/data";
-import MovieCard from "./movie-card";
+import MovieCard from "./Movie-card";
 
 /**
  * React Fragments
@@ -18,7 +18,12 @@ export function MoviesList() {
         {MOVIES_DATA.map((movie) => (
           <MovieCard
             key={`movie-${movie._id}`}
-            movie={{ ...movie, genres: [...movie.genres], directors: [...movie.directors] }}
+            movie={{
+              ...movie,
+              _id: String(movie._id),
+              genres: [...movie.genres],
+              directors: [...movie.directors],
+            }}
           />
         ))}
       </div>

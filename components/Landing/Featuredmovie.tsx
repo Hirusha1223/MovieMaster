@@ -15,7 +15,9 @@ export default function FeaturedMovies() {
         </div>
 
         {/* View All Button */}
-        <Button variant={"outline"}> View All</Button>
+        <Button variant={"outline"} className="px-4 py-2 h-9 rounded-md">
+          View All
+        </Button>
       </div>
 
       <div>
