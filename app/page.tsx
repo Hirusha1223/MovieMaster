@@ -1,4 +1,5 @@
 import HeroBanner from "@/components/Landing/Hero-banner";
+import Footer from "@/components/shared/Footer";
 import MainNave from "@/components/shared/Main-Navigat";
 
 import Image from "next/image";
@@ -11,6 +12,7 @@ export default function Home() {
   <main className="min-h-screen text-black p-4">
     <HeroBanner />
   </main>
+  <Footer/>
  
 </div>
     
