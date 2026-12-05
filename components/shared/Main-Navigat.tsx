@@ -7,7 +7,7 @@ const NAV_LINKS = [
   { href: "/movies", label: "Movies" },
   { href: "/genres", label: "Genres" },
   { href: "/about", label: "About" },
-  { href: "/dashboard", label: "Admin" },
+  { href: "/admin", label: "Admin" },
 ];
 
 // Header Component
