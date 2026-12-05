@@ -5,7 +5,7 @@ import { Logo } from "./Logo";
 
 // <footer> semantics are used to define the footer section of a webpage, which typically contains information about the site, such as copyright, contact details, etc.
 export default function Footer() {
-"use cache";
+
   return (
     <footer className="border-primary/20 bg-primary/5 border-t py-6 md:py-0">
       <div className="container mx-auto max-w-350 flex flex-col items-center justify-between gap-4 md:h-24 md:flex-row">
