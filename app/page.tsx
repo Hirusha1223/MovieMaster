@@ -1,3 +1,4 @@
+import FeaturedMovies from "@/components/Landing/Featuredmovie";
 import HeroBanner from "@/components/Landing/Hero-banner";
 import Footer from "@/components/shared/Footer";
 import MainNave from "@/components/shared/Main-Navigat";
@@ -11,6 +12,7 @@ export default function Home() {
   <MainNave />
   <main className="min-h-screen text-black p-4">
     <HeroBanner />
+    <FeaturedMovies/>
   </main>
   <Footer/>
  

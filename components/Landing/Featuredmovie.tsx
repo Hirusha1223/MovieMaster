@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 
 export default function FeaturedMovies() {
   return (
-    <section id="featured-movies">
+    <section id="featured-movies" className="container mx-auto px-4 py-12 md:px-6 w-full">
       {/* Heading Area */}
       <div className="mb-8 flex items-center justify-between">
         {/* Heading and Description */}
@@ -15,7 +15,7 @@ export default function FeaturedMovies() {
         </div>
 
         {/* View All Button */}
-        <Button></Button>
+        <Button variant={"outline"}> View All</Button>
       </div>
 
       <div>
