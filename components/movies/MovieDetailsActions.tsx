@@ -41,6 +41,12 @@ export default function MovieDetailsActions({
   const [reviewBusy, setReviewBusy] = useState(false);
   const [reviewError, setReviewError] = useState("");
 
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editRating, setEditRating] = useState(8);
+  const [editComment, setEditComment] = useState("");
+  const [editBusy, setEditBusy] = useState(false);
+  const [editError, setEditError] = useState("");
+
   useEffect(() => {
     let active = true;
 
@@ -164,6 +170,36 @@ export default function MovieDetailsActions({
     }
   }
 
+  function startEdit(rev: Review) {
+    setEditingId(rev.id);
+    setEditRating(rev.rating);
+    setEditComment(rev.comment);
+    setEditError("");
+  }
+
+  async function saveEdit(reviewId: number) {
+    setEditBusy(true);
+    setEditError("");
+    try {
+      const res = await fetch(`/api/reviews/${reviewId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rating: editRating, comment: editComment }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setEditError(data.error ?? "Could not update review.");
+        return;
+      }
+      setReviews((prev) =>
+        prev.map((r) => (r.id === reviewId ? data.review : r))
+      );
+      setEditingId(null);
+    } finally {
+      setEditBusy(false);
+    }
+  }
+
   return (
     <div className="space-y-10">
       <div className="rounded-lg border p-5 space-y-4">
@@ -281,12 +317,67 @@ export default function MovieDetailsActions({
         ) : (
           <div className="space-y-3">
             {reviews.map((rev) => (
-              <div key={rev.id} className="rounded-lg border p-4 space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium">{rev.author}</span>
-                  <Badge variant="outline">{rev.rating}/10</Badge>
-                </div>
-                <p className="text-sm text-muted-foreground">{rev.comment}</p>
+              <div key={rev.id} className="rounded-lg border p-4 space-y-2">
+                {editingId === rev.id ? (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium">{rev.author}</span>
+                      <input
+                        type="number"
+                        min={1}
+                        max={10}
+                        value={editRating}
+                        onChange={(e) => setEditRating(Number(e.target.value))}
+                        className="w-20 rounded-md border bg-background px-2 py-1 text-sm"
+                      />
+                    </div>
+                    <textarea
+                      rows={2}
+                      value={editComment}
+                      onChange={(e) => setEditComment(e.target.value)}
+                      className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                    />
+                    {editError && (
+                      <p className="text-sm text-destructive">{editError}</p>
+                    )}
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        disabled={editBusy}
+                        onClick={() => saveEdit(rev.id)}
+                      >
+                        {editBusy ? "Saving..." : "Save"}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={editBusy}
+                        onClick={() => setEditingId(null)}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium">{rev.author}</span>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline">{rev.rating}/10</Badge>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => startEdit(rev)}
+                        >
+                          Edit
+                        </Button>
+                      </div>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      {rev.comment}
+                    </p>
+                  </>
+                )}
               </div>
             ))}
           </div>

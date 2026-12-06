@@ -24,21 +24,48 @@ interface ReviewItem {
   comment: string;
 }
 
+interface StatsData {
+  watchlist: {
+    total: number;
+    planned: number;
+    watching: number;
+    watched: number;
+  };
+  reviews: {
+    total: number;
+    avg_rating: number;
+  };
+}
+
+const EMPTY_STATS: StatsData = {
+  watchlist: { total: 0, planned: 0, watching: 0, watched: 0 },
+  reviews: { total: 0, avg_rating: 0 },
+};
+
 export default function AdminPage() {
   const [watchlist, setWatchlist] = useState<WatchlistItem[]>([]);
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
+  const [stats, setStats] = useState<StatsData>(EMPTY_STATS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  async function refreshStats() {
+    const res = await fetch("/api/stats");
+    if (res.ok) {
+      setStats(await res.json());
+    }
+  }
 
   async function loadAll() {
     setLoading(true);
     setError("");
     try {
-      const [wlRes, revRes] = await Promise.all([
+      const [wlRes, revRes, statsRes] = await Promise.all([
         fetch("/api/watchlist"),
         fetch("/api/reviews"),
+        fetch("/api/stats"),
       ]);
-      if (!wlRes.ok || !revRes.ok) {
+      if (!wlRes.ok || !revRes.ok || !statsRes.ok) {
         setError("Failed to load database records.");
         return;
       }
@@ -46,6 +73,7 @@ export default function AdminPage() {
       const revData = await revRes.json();
       setWatchlist(wlData.items ?? []);
       setReviews(revData.reviews ?? []);
+      setStats(await statsRes.json());
     } finally {
       setLoading(false);
     }
@@ -54,28 +82,38 @@ export default function AdminPage() {
   useEffect(() => {
     let cancelled = false;
 
-    async function loadInitialData() {
+    async function initialize() {
       try {
-        const [wlRes, revRes] = await Promise.all([
+        const [wlRes, revRes, statsRes] = await Promise.all([
           fetch("/api/watchlist"),
           fetch("/api/reviews"),
+          fetch("/api/stats"),
         ]);
-        if (!wlRes.ok || !revRes.ok) {
-          if (!cancelled) setError("Failed to load database records.");
+
+        if (!wlRes.ok || !revRes.ok || !statsRes.ok) {
+          if (!cancelled) {
+            setError("Failed to load database records.");
+          }
           return;
         }
+
         const wlData = await wlRes.json();
         const revData = await revRes.json();
+        const statsData = await statsRes.json();
+
         if (!cancelled) {
           setWatchlist(wlData.items ?? []);
           setReviews(revData.reviews ?? []);
+          setStats(statsData);
         }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     }
 
-    void loadInitialData();
+    void initialize();
 
     return () => {
       cancelled = true;
@@ -94,6 +132,7 @@ export default function AdminPage() {
           item.show_id === showId ? { ...item, status } : item
         )
       );
+      refreshStats();
     }
   }
 
@@ -101,6 +140,7 @@ export default function AdminPage() {
     const res = await fetch(`/api/watchlist/${showId}`, { method: "DELETE" });
     if (res.ok) {
       setWatchlist((prev) => prev.filter((item) => item.show_id !== showId));
+      refreshStats();
     }
   }
 
@@ -108,6 +148,7 @@ export default function AdminPage() {
     const res = await fetch(`/api/reviews/${reviewId}`, { method: "DELETE" });
     if (res.ok) {
       setReviews((prev) => prev.filter((r) => r.id !== reviewId));
+      refreshStats();
     }
   }
 
@@ -129,6 +170,37 @@ export default function AdminPage() {
       </div>
 
       {error && <p className="text-sm text-destructive">{error}</p>}
+
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-lg border p-4 space-y-1">
+          <div className="text-xs text-muted-foreground">Watchlist Total</div>
+          <div className="text-2xl font-bold">{stats.watchlist.total}</div>
+          <div className="text-xs text-muted-foreground">
+            {stats.watchlist.planned} planned · {stats.watchlist.watching}{" "}
+            watching
+          </div>
+        </div>
+
+        <div className="rounded-lg border p-4 space-y-1">
+          <div className="text-xs text-muted-foreground">Watched</div>
+          <div className="text-2xl font-bold">{stats.watchlist.watched}</div>
+          <div className="text-xs text-muted-foreground">Completed titles</div>
+        </div>
+
+        <div className="rounded-lg border p-4 space-y-1">
+          <div className="text-xs text-muted-foreground">Total Reviews</div>
+          <div className="text-2xl font-bold">{stats.reviews.total}</div>
+          <div className="text-xs text-muted-foreground">Stored in Postgres</div>
+        </div>
+
+        <div className="rounded-lg border p-4 space-y-1">
+          <div className="text-xs text-muted-foreground">Avg User Rating</div>
+          <div className="text-2xl font-bold">
+            {stats.reviews.avg_rating}/10
+          </div>
+          <div className="text-xs text-muted-foreground">Across all reviews</div>
+        </div>
+      </section>
 
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">

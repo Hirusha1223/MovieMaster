@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 
 const ALLOWED_STATUSES = ["planned", "watching", "watched"] as const;
+type WatchStatus = (typeof ALLOWED_STATUSES)[number];
 
 export async function PATCH(
   req: NextRequest,
@@ -10,18 +11,29 @@ export async function PATCH(
   try {
     const { id } = await context.params;
     const showId = Number(id);
-    const body = await req.json();
 
-    if (!Number.isInteger(showId) || !ALLOWED_STATUSES.includes(body.status)) {
+    if (!Number.isInteger(showId) || showId <= 0) {
+      return NextResponse.json({ error: "Invalid showId" }, { status: 400 });
+    }
+
+    let body: Record<string, unknown>;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    }
+
+    const nextStatus = String(body.status ?? "");
+    if (!ALLOWED_STATUSES.includes(nextStatus as WatchStatus)) {
       return NextResponse.json(
-        { error: "Valid showId and status are required" },
+        { error: "Valid status is required" },
         { status: 400 }
       );
     }
 
     const { rows } = await pool.query(
       "UPDATE watchlist SET status = $1 WHERE show_id = $2 RETURNING *",
-      [body.status, showId]
+      [nextStatus, showId]
     );
 
     if (rows.length === 0) {
@@ -43,7 +55,7 @@ export async function DELETE(
     const { id } = await context.params;
     const showId = Number(id);
 
-    if (!Number.isInteger(showId)) {
+    if (!Number.isInteger(showId) || showId <= 0) {
       return NextResponse.json({ error: "Invalid id" }, { status: 400 });
     }
 
