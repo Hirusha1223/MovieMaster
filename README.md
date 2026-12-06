@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CineScope
 
-## Getting Started
+Full-stack title discovery, watchlist, and review platform built for **ICT 2233 — Web Application Development** (Department of Information and Communication Technology, University of Sri Jayewardenepura).
 
-First, run the development server:
+- **Live App:** https://movie-master-umber.vercel.app
+- **Repository:** https://github.com/Hirusha1223/MovieMaster (`main`)
+- **Author:** R. Hirusha Chavikara
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Tech Stack
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Frontend & Server:** Next.js 16.4.6 (App Router, Turbopack), React, TypeScript, Tailwind CSS, Shadcn UI
+- **Catalog Data:** TVMaze Public API (`/shows/{id}`)
+- **Database:** PostgreSQL (Supabase) via `node-postgres` (`pg`)
+- **Deployment:** Vercel
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Browse titles and filter/sort by genre (`/`, `/movies`, `/genres`)
+- Inspect show details streamed inside React `<Suspense>` (`/movies/[id]`)
+- Save titles to PostgreSQL with status tracking: `planned`, `watching`, `watched`
+- Create, inline-edit (`PATCH`), and delete user reviews with 1–10 ratings
+- View SQL-aggregated totals, update watchlist statuses, and moderate reviews (`/admin`)
 
-## Learn More
+## Database Schema & Constraints
 
-To learn more about Next.js, take a look at the following resources:
+Two tables in PostgreSQL store personal state: `watchlist` and `reviews`. Domain rules are enforced in the database as well as in API handlers:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```sql
+ALTER TABLE watchlist
+  ADD CONSTRAINT watchlist_status_check
+  CHECK (status IN ('planned', 'watching', 'watched'));
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+ALTER TABLE reviews
+  ADD CONSTRAINT reviews_rating_check
+  CHECK (rating BETWEEN 1 AND 10);
