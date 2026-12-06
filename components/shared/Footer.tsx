@@ -12,7 +12,7 @@ export default function Footer() {
         <div className="flex items-center gap-2">
           <Logo className="size-6" />
           <p className="capitalize text-muted-foreground text-center text-sm leading-loose md:text-left">
-            © {new Date().getFullYear()} CineScope LLC. All rights reserved.
+           © 2026 CineScope LLC. All rights reserved.
           </p>
         </div>
         <div className="flex items-center gap-4">
