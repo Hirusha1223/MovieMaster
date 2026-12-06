@@ -1,0 +1,85 @@
+{
+  "info": {
+    "name": "CineScope API (ICT 2233)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://movie-master-umber.vercel.app" }
+  ],
+  "item": [
+    {
+      "name": "GET Watchlist",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/watchlist" }
+    },
+    {
+      "name": "POST Watchlist",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"showId\":1,\"title\":\"Under the Dome\",\"poster\":\"\",\"rating\":6.5,\"status\":\"planned\"}"
+        },
+        "url": "{{baseUrl}}/api/watchlist"
+      }
+    },
+    {
+      "name": "PATCH Watchlist Status",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"status\":\"watched\"}" },
+        "url": "{{baseUrl}}/api/watchlist/1"
+      }
+    },
+    {
+      "name": "DELETE Watchlist Item",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/watchlist/1" }
+    },
+    {
+      "name": "GET Reviews",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/reviews?showId=1" }
+    },
+    {
+      "name": "POST Review",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"showId\":1,\"showTitle\":\"Under the Dome\",\"author\":\"Hirusha\",\"rating\":8,\"comment\":\"Solid pacing and mystery setup.\"}"
+        },
+        "url": "{{baseUrl}}/api/reviews"
+      }
+    },
+    {
+      "name": "PATCH Review (replace 1 with real id)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"rating\":9,\"comment\":\"Updated after rewatching episode one.\"}"
+        },
+        "url": "{{baseUrl}}/api/reviews/1"
+      }
+    },
+    {
+      "name": "DELETE Review (replace 1 with real id)",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/reviews/1" }
+    },
+    {
+      "name": "GET Stats",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/stats" }
+    },
+    {
+      "name": "POST Invalid JSON (expects 400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{bad json" },
+        "url": "{{baseUrl}}/api/reviews"
+      }
+    }
+  ]
+}
